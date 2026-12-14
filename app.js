@@ -40,6 +40,9 @@ const THEMES = {
 // Background photos, cross-faded behind the page (the CSS timing is set for three).
 const BACKGROUNDS = ['assets/bg/bg-1.jpg', 'assets/bg/bg-2.jpg', 'assets/bg/bg-3.jpg'];
 
+// The first N movies in each person's carousel are grouped under a "Best Pictures" banner.
+const BEST_PICTURE_COUNT = 4;
+
 // The vertical "AMC" in the home header, one name per letter.
 const AMC_NAMES = ['Aryanna', 'Milan', 'Camryn'];
 
@@ -239,8 +242,26 @@ function renderFlipCard(movie, theme, sizeClass) {
     `;
 }
 
+// Gold-framed group of the top picks with a banner that stays in view while scrolling past it.
+function renderBestPictures(movies, theme) {
+    if (!movies.length) return '';
+    return `
+        <div class="best-pictures shrink-0 flex flex-col rounded-3xl border border-amber-400/60 bg-amber-400/[0.06] px-2 pb-2 pt-2" data-best-group>
+            <div class="sticky left-6 self-start mb-2 ml-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow-lg">
+                <span aria-hidden="true">🏆</span>
+                <span class="font-display text-lg md:text-xl leading-none tracking-wider">Best Pictures This Year</span>
+            </div>
+            <div class="flex gap-4">
+                ${movies.map(m => renderFlipCard(m, theme, 'w-40 md:w-48')).join('')}
+            </div>
+        </div>
+    `;
+}
+
 function renderCarousel(id, title, theme, movies) {
     if (!movies.length) return '';
+    const best = movies.slice(0, BEST_PICTURE_COUNT);
+    const rest = movies.slice(BEST_PICTURE_COUNT);
     return `
         <section class="mb-14" aria-labelledby="${id}-title" data-carousel-section>
             <div class="flex items-end justify-between gap-4 mb-4">
@@ -254,8 +275,9 @@ function renderCarousel(id, title, theme, movies) {
                             class="w-10 h-10 rounded-full border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white transition">→</button>
                 </div>
             </div>
-            <div id="${id}" class="carousel flex items-start gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 scroll-px-4 pb-4">
-                ${movies.map(m => renderFlipCard(m, theme, 'w-40 md:w-48')).join('')}
+            <div id="${id}" class="carousel flex items-end gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 scroll-px-4 pb-4">
+                ${renderBestPictures(best, theme)}
+                ${rest.map(m => renderFlipCard(m, theme, 'w-40 md:w-48 mb-[calc(0.5rem+1px)]')).join('')}
             </div>
         </section>
     `;
@@ -405,6 +427,9 @@ function applyGenreFilter(root, genre) {
             const match = !genre || card.dataset.genres.split('|').includes(genre);
             card.hidden = !match;
             if (match) shown++;
+        });
+        section.querySelectorAll('[data-best-group]').forEach(group => {
+            group.hidden = !group.querySelector('[data-flip]:not([hidden])');
         });
         section.hidden = shown === 0;
         const track = section.querySelector('.carousel');
