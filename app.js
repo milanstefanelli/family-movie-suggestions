@@ -203,7 +203,7 @@ function renderFlipCard(movie, theme, sizeClass) {
         <div class="flip-card ${sizeClass} shrink-0 snap-start cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
              role="button" tabindex="0" aria-pressed="false" data-flip
              data-genres="${escapeHtml(movie.genres.map(genreKey).join('|'))}"
-             aria-label="${escapeHtml(movie.title)}. Flip to read the note.">
+             aria-label="${escapeHtml(movie.title)}${movie.backText ? '. Flip to read the note.' : ''}">
             <div class="flip-inner">
                 <div class="flip-face flip-front rounded-2xl overflow-hidden bg-slate-900/95 border border-slate-800 shadow-xl">
                     ${movie.posterUrl ? `
@@ -227,6 +227,11 @@ function renderFlipCard(movie, theme, sizeClass) {
                         ` : ''}
                     </div>
                 </div>
+                ${!movie.backText ? `
+                <div class="flip-face flip-back rounded-2xl border p-4 flex items-center justify-center text-center overflow-y-auto ${theme.back}">
+                    <h3 class="font-display text-3xl leading-[0.95] text-white">${escapeHtml(movie.title)}</h3>
+                </div>
+                ` : `
                 <div class="flip-face flip-back rounded-2xl border p-4 flex flex-col overflow-y-auto ${theme.back}">
                     <h3 class="font-display text-3xl leading-[0.95] text-white">${escapeHtml(movie.title)}</h3>
                     ${movie.year ? `<p class="mt-1 text-xs font-semibold text-slate-400">${escapeHtml(movie.year)}</p>` : ''}
@@ -237,6 +242,7 @@ function renderFlipCard(movie, theme, sizeClass) {
                     <div class="flex-grow">${note}</div>
                     <p class="mt-3 text-[0.68rem] uppercase tracking-widest text-slate-400">Tap to flip back</p>
                 </div>
+                `}
             </div>
         </div>
     `;
@@ -371,7 +377,6 @@ function renderPerson(person, data) {
             <div class="flex flex-wrap justify-center items-start gap-4 md:gap-5">
                 ${picks.map(m => renderFlipCard(m, theme, 'w-40 md:w-44')).join('')}
             </div>
-            <p class="text-center text-slate-500 text-sm mt-6">Tap a poster to read why we picked it.</p>
         `
         : `
             <div class="text-center py-20 px-6 bg-slate-900/50 rounded-2xl border border-slate-800">
