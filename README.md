@@ -27,7 +27,7 @@ Comma-separate lists inside a cell (e.g. `Comedy, Family`). Rows are sorted by `
 
 | Tab | Columns | Notes |
 | --- | --- | --- |
-| `Settings` | `key`, `value` | Keys: `homeTitle`, `homeIntro`, `favoritesYear` (shown as "Milan's 2026 Favorites"), `familySignature` |
+| `Settings` | `key`, `value` | Keys: `homeIntro`, `favoritesYear` (used in the title and as "Milan's 2026 Favorites"), `familySignature` |
 | `Curators` | `id`, `name`, `themeColor`, `order` | One row per homepage carousel. `id` is what you put in `Favorites.curator` |
 | `Favorites` | `curator`, `order`, `title`, `year`, `posterUrl`, `genres`, `backType`, `backText`, `quoteBy` | Up to 10 per curator |
 | `People` | `slug`, `name`, `themeColor`, `message` | `slug` is the URL path: lowercase letters, numbers and dashes. Line breaks in `message` are kept |

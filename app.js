@@ -1,4 +1,4 @@
-// Holiday Movie Hub: loads data from the Google Sheet (or data/*.csv) and renders the page.
+// AMC Presents: loads data from the Google Sheet (or data/*.csv) and renders the page.
 
 // Use BASE when served from GitHub Pages, '/' when previewing locally.
 const base = window.location.pathname.startsWith(CONFIG.BASE) ? CONFIG.BASE : '/';
@@ -36,6 +36,12 @@ const THEMES = {
     rose:    { badge: 'bg-rose-950 text-rose-300 border-rose-800/60',          heading: 'text-rose-300',    back: 'bg-rose-950 border-rose-700/60',       quote: 'text-rose-400',    pill: 'bg-rose-950/80 text-rose-300 border-rose-800/50',          glow: 'from-rose-500/20',    note: 'border-rose-500/80' },
     violet:  { badge: 'bg-violet-950 text-violet-300 border-violet-800/60',    heading: 'text-violet-300',  back: 'bg-violet-950 border-violet-700/60',   quote: 'text-violet-400',  pill: 'bg-violet-950/80 text-violet-300 border-violet-800/50',    glow: 'from-violet-500/20',  note: 'border-violet-500/80' }
 };
+
+// Background photos, cross-faded behind the page (the CSS timing is set for three).
+const BACKGROUNDS = ['assets/bg/bg-1.jpg', 'assets/bg/bg-2.jpg', 'assets/bg/bg-3.jpg'];
+
+// The vertical "AMC" in the home header, one name per letter.
+const AMC_NAMES = ['Aryanna', 'Milan', 'Camryn'];
 
 function themeFor(color) {
     return THEMES[String(color || '').trim().toLowerCase()] || THEMES.indigo;
@@ -160,7 +166,6 @@ function moviesFor(rows, key, value, max, label) {
 function settingsFrom(rows) {
     const settings = Object.fromEntries(rows.map(r => [r.key, r.value]));
     return {
-        homeTitle: settings.homeTitle || 'Holiday Movie Hub',
         homeIntro: settings.homeIntro || '',
         favoritesYear: settings.favoritesYear || '',
         familySignature: settings.familySignature || ''
@@ -169,24 +174,35 @@ function settingsFrom(rows) {
 
 // ---------- Rendering ----------
 
+function genreKey(genre) {
+    return genre.toLowerCase();
+}
+
+function renderGenrePills(genres, theme) {
+    return genres.map(g => `
+        <span class="px-2 py-0.5 border rounded-full text-[0.68rem] font-semibold whitespace-nowrap ${theme.pill}">${escapeHtml(g)}</span>
+    `).join('');
+}
+
 function renderFlipCard(movie, theme, sizeClass) {
-    const back = movie.backType === 'quote'
+    const note = movie.backType === 'quote'
         ? `
-            <span class="text-5xl leading-none font-black ${theme.quote}" aria-hidden="true">“</span>
-            <p class="text-slate-100 text-base italic leading-relaxed -mt-2">${escapeHtml(movie.backText)}</p>
-            ${movie.quoteBy ? `<p class="mt-3 text-sm font-semibold ${theme.heading}">— ${escapeHtml(movie.quoteBy)}</p>` : ''}
+            <span class="block text-4xl leading-none font-black ${theme.quote}" aria-hidden="true">“</span>
+            <p class="text-slate-100 text-sm italic leading-relaxed -mt-2">${escapeHtml(movie.backText)}</p>
+            ${movie.quoteBy ? `<p class="mt-2 text-sm font-semibold ${theme.heading}">— ${escapeHtml(movie.quoteBy)}</p>` : ''}
         `
         : `
-            <p class="text-xs font-bold uppercase tracking-widest ${theme.heading} mb-2">Why we loved it</p>
+            <p class="text-xs font-bold uppercase tracking-widest ${theme.heading} mb-1.5">Why we loved it</p>
             <p class="text-slate-100 text-sm leading-relaxed">${escapeHtml(movie.backText)}</p>
         `;
 
     return `
         <div class="flip-card ${sizeClass} shrink-0 snap-start cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
              role="button" tabindex="0" aria-pressed="false" data-flip
+             data-genres="${escapeHtml(movie.genres.map(genreKey).join('|'))}"
              aria-label="${escapeHtml(movie.title)}. Flip to read the note.">
             <div class="flip-inner">
-                <div class="flip-face flip-front rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-xl">
+                <div class="flip-face flip-front rounded-2xl overflow-hidden bg-slate-900/95 border border-slate-800 shadow-xl">
                     ${movie.posterUrl ? `
                         <img src="${escapeHtml(movie.posterUrl)}" alt="" loading="lazy"
                              onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
@@ -195,25 +211,28 @@ function renderFlipCard(movie, theme, sizeClass) {
                     <div class="w-full aspect-[2/3] bg-gradient-to-br from-slate-800 to-slate-950 flex flex-col items-center justify-center gap-3 p-4 text-center"
                          ${movie.posterUrl ? 'hidden' : ''}>
                         <span class="text-4xl" aria-hidden="true">🎬</span>
-                        <span class="text-slate-300 font-bold leading-tight">${escapeHtml(movie.title)}</span>
+                        <span class="text-slate-300 font-bold leading-tight line-clamp-4">${escapeHtml(movie.title)}</span>
                     </div>
-                    <div class="p-3">
-                        <h3 class="text-white font-bold leading-snug">
+                    <!-- Fixed height so every card matches; long titles are clamped and shown in full on the back. -->
+                    <div class="h-[5.75rem] p-3 flex flex-col">
+                        <h3 class="text-white text-sm font-bold leading-snug line-clamp-2">
                             ${escapeHtml(movie.title)}
-                            ${movie.year ? `<span class="font-normal text-slate-400 text-sm">(${escapeHtml(movie.year)})</span>` : ''}
+                            ${movie.year ? `<span class="font-normal text-slate-400 text-xs">(${escapeHtml(movie.year)})</span>` : ''}
                         </h3>
                         ${movie.genres.length ? `
-                            <div class="mt-2 flex flex-wrap gap-1.5">
-                                ${movie.genres.map(s => `
-                                    <span class="px-2 py-0.5 border rounded-full text-[0.68rem] font-semibold ${theme.pill}">${escapeHtml(s)}</span>
-                                `).join('')}
-                            </div>
+                            <div class="mt-auto flex gap-1.5 overflow-hidden">${renderGenrePills(movie.genres, theme)}</div>
                         ` : ''}
                     </div>
                 </div>
-                <div class="flip-face flip-back rounded-2xl border p-5 flex flex-col overflow-y-auto ${theme.back}">
-                    <div class="flex-grow">${back}</div>
-                    <p class="mt-4 text-[0.68rem] uppercase tracking-widest text-slate-400">Tap to flip back</p>
+                <div class="flip-face flip-back rounded-2xl border p-4 flex flex-col overflow-y-auto ${theme.back}">
+                    <h3 class="font-display text-3xl leading-[0.95] text-white">${escapeHtml(movie.title)}</h3>
+                    ${movie.year ? `<p class="mt-1 text-xs font-semibold text-slate-400">${escapeHtml(movie.year)}</p>` : ''}
+                    ${movie.genres.length ? `
+                        <div class="mt-2 flex flex-wrap gap-1.5">${renderGenrePills(movie.genres, theme)}</div>
+                    ` : ''}
+                    <div class="my-3 h-px shrink-0 bg-white/15" aria-hidden="true"></div>
+                    <div class="flex-grow">${note}</div>
+                    <p class="mt-3 text-[0.68rem] uppercase tracking-widest text-slate-400">Tap to flip back</p>
                 </div>
             </div>
         </div>
@@ -223,9 +242,9 @@ function renderFlipCard(movie, theme, sizeClass) {
 function renderCarousel(id, title, theme, movies) {
     if (!movies.length) return '';
     return `
-        <section class="mb-14" aria-labelledby="${id}-title">
+        <section class="mb-14" aria-labelledby="${id}-title" data-carousel-section>
             <div class="flex items-end justify-between gap-4 mb-4">
-                <h2 id="${id}-title" class="font-festive text-3xl md:text-4xl font-bold ${theme.heading}">
+                <h2 id="${id}-title" class="font-display text-4xl md:text-5xl ${theme.heading}">
                     <span aria-hidden="true">⭐</span> ${escapeHtml(title)}
                 </h2>
                 <div class="hidden md:flex gap-2">
@@ -242,33 +261,77 @@ function renderCarousel(id, title, theme, movies) {
     `;
 }
 
+// Every unique genre across the movies on the page, alphabetical.
+function uniqueGenres(movies) {
+    const seen = new Map();
+    movies.forEach(m => m.genres.forEach(g => {
+        if (!seen.has(genreKey(g))) seen.set(genreKey(g), g);
+    }));
+    return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+}
+
+function renderGenreFilter(genres) {
+    if (!genres.length) return '';
+    const chip = (key, label, pressed) => `
+        <button type="button" class="genre-chip" data-genre-chip="${escapeHtml(key)}" aria-pressed="${pressed}">${escapeHtml(label)}</button>
+    `;
+    return `
+        <nav aria-label="Filter by genre" class="mb-12 -mx-4 px-4 flex md:flex-wrap md:justify-center gap-2 overflow-x-auto carousel">
+            ${chip('', 'All genres', true)}
+            ${genres.map(([key, label]) => chip(key, label, false)).join('')}
+        </nav>
+    `;
+}
+
+function renderAmc(curators) {
+    const lines = AMC_NAMES.map(name => {
+        const curator = curators.find(c => (c.name || c.id || '').toLowerCase() === name.toLowerCase());
+        const theme = themeFor(curator && curator.themecolor);
+        return `
+            <li class="flex items-baseline">
+                <span class="sr-only">${escapeHtml(name)}</span>
+                <span class="font-display w-10 md:w-12 text-center text-6xl md:text-7xl leading-[0.9] ${theme.heading}" aria-hidden="true">${escapeHtml(name[0])}</span>
+                <span class="text-2xl md:text-3xl font-semibold tracking-wide text-slate-100" aria-hidden="true">${escapeHtml(name.slice(1))}</span>
+            </li>
+        `;
+    }).join('');
+    return `<ul class="mt-8 inline-flex flex-col items-start text-left">${lines}</ul>`;
+}
+
 function renderHome(data) {
     const settings = settingsFrom(data.Settings);
-    document.title = `${settings.homeTitle} 🎬🎄`;
+    const year = settings.favoritesYear || '2026';
+    document.title = `AMC Presents: Favorite Watches of ${year}`;
 
-    const carousels = data.Curators
-        .filter(c => c.id)
-        .sort(byOrder)
+    const curators = data.Curators.filter(c => c.id).sort(byOrder);
+    const allMovies = [];
+
+    const carousels = curators
         .map(c => {
             const id = c.id.toLowerCase();
             const name = c.name || c.id;
             const title = `${name}'s ${settings.favoritesYear ? settings.favoritesYear + ' ' : ''}Favorites`;
             const movies = moviesFor(data.Favorites, 'curator', id, CONFIG.MAX_FAVORITES, name);
+            allMovies.push(...movies);
             return renderCarousel(`carousel-${id}`, title, themeFor(c.themecolor), movies);
         })
         .join('');
 
     return `
-        <header class="text-center mb-14">
-            <div class="text-5xl mb-3" aria-hidden="true">🎄</div>
-            <h1 class="font-festive text-5xl md:text-7xl font-bold text-white drop-shadow-[0_0_25px_rgba(250,204,21,0.25)]">${escapeHtml(settings.homeTitle)}</h1>
-            <div class="candy-cane mx-auto mt-5" aria-hidden="true"></div>
+        <header class="text-center mb-10">
+            <h1 class="drop-shadow-[0_2px_20px_rgba(0,0,0,0.6)]">
+                <span class="block font-display text-xl md:text-2xl tracking-[0.4em] text-amber-300/90">AMC Presents:</span>
+                <span class="block font-display text-5xl md:text-7xl leading-none text-white mt-2">Favorite Watches of ${escapeHtml(year)}</span>
+            </h1>
+            <div class="gold-rule mx-auto mt-5" aria-hidden="true"></div>
+            ${renderAmc(curators)}
             ${settings.homeIntro ? `
-                <p class="text-slate-400 mt-4 text-lg max-w-2xl mx-auto leading-relaxed">${escapeHtml(settings.homeIntro)}</p>
+                <p class="text-slate-300 mt-8 text-lg max-w-2xl mx-auto leading-relaxed">${escapeHtml(settings.homeIntro)}</p>
             ` : ''}
         </header>
+        ${renderGenreFilter(uniqueGenres(allMovies))}
         ${carousels}
-        <p class="text-center text-slate-500 text-sm mt-4">
+        <p class="text-center text-slate-400 text-sm mt-4">
             Got a holiday card from us? Scan its QR code to open your personal watchlist 🎁
         </p>
     `;
@@ -331,12 +394,35 @@ function toggleFlip(card) {
     card.setAttribute('aria-pressed', String(flipped));
 }
 
+// Shows only cards with the chosen genre ('' = all) and hides carousels left empty.
+function applyGenreFilter(root, genre) {
+    root.querySelectorAll('[data-genre-chip]').forEach(chip => {
+        chip.setAttribute('aria-pressed', String(chip.dataset.genreChip === genre));
+    });
+    root.querySelectorAll('[data-carousel-section]').forEach(section => {
+        let shown = 0;
+        section.querySelectorAll('[data-flip]').forEach(card => {
+            const match = !genre || card.dataset.genres.split('|').includes(genre);
+            card.hidden = !match;
+            if (match) shown++;
+        });
+        section.hidden = shown === 0;
+        const track = section.querySelector('.carousel');
+        if (track) track.scrollLeft = 0;
+    });
+}
+
 function bindEvents(root) {
     root.addEventListener('click', e => {
+        const chip = e.target.closest('[data-genre-chip]');
+        if (chip) {
+            applyGenreFilter(root, chip.dataset.genreChip);
+            return;
+        }
         const scrollBtn = e.target.closest('[data-scroll]');
         if (scrollBtn) {
             const track = document.getElementById(scrollBtn.dataset.target);
-            const card = track && track.querySelector('.flip-card');
+            const card = track && track.querySelector('.flip-card:not([hidden])');
             const step = card ? card.offsetWidth + 16 : 200;
             track.scrollBy({ left: Number(scrollBtn.dataset.scroll) * step * 2, behavior: 'smooth' });
             return;
@@ -355,6 +441,13 @@ function bindEvents(root) {
 }
 
 // ---------- Decorations ----------
+
+// Faded photo backdrop; images load from the site base so person pages work too.
+function setBackdrop() {
+    document.getElementById('backdrop').innerHTML = BACKGROUNDS
+        .map(src => `<div class="bg-slide" style="background-image:url('${base}${src}')"></div>`)
+        .join('');
+}
 
 // Falling snow behind the content. Skipped when the viewer prefers reduced motion.
 function startSnow() {
@@ -383,6 +476,7 @@ function hangLights() {
 (async function () {
     const app = document.getElementById('app');
     bindEvents(app);
+    setBackdrop();
     hangLights();
     startSnow();
 
