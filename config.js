@@ -8,9 +8,5 @@ const CONFIG = {
   BASE: '/family-movie-suggestions/',
 
   // How long to wait for Google before falling back to data/*.csv.
-  LIVE_TIMEOUT_MS: 4000,
-
-  // Maximum cards shown per carousel / per person.
-  MAX_FAVORITES: 10,
-  MAX_PICKS: 5
+  LIVE_TIMEOUT_MS: 4000
 };

@@ -40,7 +40,7 @@ const THEMES = {
 // Background photos, cross-faded behind the page (the CSS timing is set for three).
 const BACKGROUNDS = ['assets/bg/bg-1.jpg', 'assets/bg/bg-2.jpg', 'assets/bg/bg-3.jpg'];
 
-// The first N movies in each person's carousel are grouped under a "Best Pictures" banner.
+// The first N movies in each person's carousel are grouped under a "4 Favorites of 2026" banner.
 const BEST_PICTURE_COUNT = 4;
 
 // The vertical "AMC" in the home header, one name per letter.
@@ -148,22 +148,20 @@ function toMovie(row) {
         title: row.title,
         year: row.year,
         posterUrl: row.posterurl,
-        genres: (row.genres || '').split(',').map(s => s.trim()).filter(Boolean),
+        // "Comedy/Drama" and "Comedy, Drama" both become two genres.
+        genres: (row.genres || '').split(/[,/]/).map(s => s.trim()).filter(Boolean),
         backType: (row.backtype || 'why').toLowerCase() === 'quote' ? 'quote' : 'why',
         backText: row.backtext,
         quoteBy: row.quoteby
     };
 }
 
-// Movies for one curator or person, sorted and capped.
-function moviesFor(rows, key, value, max, label) {
-    const matches = rows
+// Every movie for one curator or person, sorted.
+function moviesFor(rows, key, value) {
+    return rows
         .filter(r => r.title && (r[key] || '').toLowerCase() === value)
-        .sort(byOrder);
-    if (matches.length > max) {
-        console.warn(`${label} has ${matches.length} movies; only the first ${max} are shown.`);
-    }
-    return matches.slice(0, max).map(toMovie);
+        .sort(byOrder)
+        .map(toMovie);
 }
 
 function settingsFrom(rows) {
@@ -249,13 +247,14 @@ function renderFlipCard(movie, theme, sizeClass) {
 }
 
 // Gold-framed group of the top picks with a banner that stays in view while scrolling past it.
-function renderBestPictures(movies, theme) {
+function renderBestPictures(movies, theme, year) {
     if (!movies.length) return '';
+    const label = `${movies.length} Favorite${movies.length === 1 ? '' : 's'}${year ? ' of ' + year : ''}`;
     return `
         <div class="best-pictures shrink-0 flex flex-col rounded-3xl border border-amber-400/60 bg-amber-400/[0.06] px-2 pb-2 pt-2" data-best-group>
             <div class="sticky left-6 self-start mb-2 ml-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow-lg">
                 <span aria-hidden="true">🏆</span>
-                <span class="font-display text-lg md:text-xl leading-none tracking-wider">Best Pictures This Year</span>
+                <span class="font-display text-lg md:text-xl leading-none tracking-wider">${escapeHtml(label)}</span>
             </div>
             <div class="flex gap-4">
                 ${movies.map(m => renderFlipCard(m, theme, 'w-40 md:w-48')).join('')}
@@ -264,7 +263,7 @@ function renderBestPictures(movies, theme) {
     `;
 }
 
-function renderCarousel(id, title, theme, movies) {
+function renderCarousel(id, title, theme, movies, year) {
     if (!movies.length) return '';
     const best = movies.slice(0, BEST_PICTURE_COUNT);
     const rest = movies.slice(BEST_PICTURE_COUNT);
@@ -282,7 +281,7 @@ function renderCarousel(id, title, theme, movies) {
                 </div>
             </div>
             <div id="${id}" class="carousel flex items-end gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 scroll-px-4 pb-4">
-                ${renderBestPictures(best, theme)}
+                ${renderBestPictures(best, theme, year)}
                 ${rest.map(m => renderFlipCard(m, theme, 'w-40 md:w-48 mb-[calc(0.5rem+1px)]')).join('')}
             </div>
         </section>
@@ -339,9 +338,9 @@ function renderHome(data) {
             const id = c.id.toLowerCase();
             const name = c.name || c.id;
             const title = `${name}'s ${settings.favoritesYear ? settings.favoritesYear + ' ' : ''}Favorites`;
-            const movies = moviesFor(data.Favorites, 'curator', id, CONFIG.MAX_FAVORITES, name);
+            const movies = moviesFor(data.Favorites, 'curator', id);
             allMovies.push(...movies);
-            return renderCarousel(`carousel-${id}`, title, themeFor(c.themecolor), movies);
+            return renderCarousel(`carousel-${id}`, title, themeFor(c.themecolor), movies, year);
         })
         .join('');
 
@@ -369,7 +368,7 @@ function renderPerson(person, data) {
     const settings = settingsFrom(data.Settings);
     const theme = themeFor(person.themecolor);
     const name = person.name || person.slug;
-    const picks = moviesFor(data.Picks, 'slug', person.slug.toLowerCase(), CONFIG.MAX_PICKS, name);
+    const picks = moviesFor(data.Picks, 'slug', person.slug.toLowerCase());
     document.title = `${name}'s Holiday Watchlist 🎬🎄`;
 
     const picksHtml = picks.length
