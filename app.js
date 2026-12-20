@@ -20,7 +20,8 @@ const TABS = {
     Curators: 'id',
     Favorites: 'curator',
     People: 'slug',
-    Picks: 'slug'
+    Picks: 'slug',
+    Backgrounds: 'imageUrl'
 };
 
 // Accent classes per themeColor. Full class strings so Tailwind can generate them.
@@ -37,8 +38,11 @@ const THEMES = {
     violet:  { badge: 'bg-violet-950 text-violet-300 border-violet-800/60',    heading: 'text-violet-300',  back: 'bg-violet-950 border-violet-700/60',   quote: 'text-violet-400',  pill: 'bg-violet-950/80 text-violet-300 border-violet-800/50',    glow: 'from-violet-500/20',  note: 'border-violet-500/80' }
 };
 
-// Background photos, cross-faded behind the page (the CSS timing is set for three).
-const BACKGROUNDS = ['assets/bg/bg-1.jpg', 'assets/bg/bg-2.jpg', 'assets/bg/bg-3.jpg'];
+// Background photos used when the Backgrounds tab is empty, cross-faded behind the page.
+const DEFAULT_BACKGROUNDS = ['assets/bg/bg-1.jpg', 'assets/bg/bg-2.jpg', 'assets/bg/bg-3.jpg'];
+
+// How long each background photo stays up before cross-fading to the next.
+const BACKGROUND_SECONDS = 12;
 
 // The first N movies in each person's carousel are grouped under a "4 Favorites of 2026" banner.
 const BEST_PICTURE_COUNT = 4;
@@ -471,11 +475,40 @@ function bindEvents(root) {
 
 // ---------- Decorations ----------
 
-// Faded photo backdrop; images load from the site base so person pages work too.
-function setBackdrop() {
-    document.getElementById('backdrop').innerHTML = BACKGROUNDS
-        .map(src => `<div class="bg-slide" style="background-image:url('${base}${src}')"></div>`)
-        .join('');
+// Background image URLs from the Backgrounds tab, in order. Full URLs are used as-is;
+// anything else (e.g. assets/bg/bg-1.jpg) is a path in this repo, loaded from the site base.
+function backgroundsFrom(rows) {
+    const urls = rows
+        .filter(r => r.imageurl)
+        .sort(byOrder)
+        .map(r => r.imageurl);
+    return (urls.length ? urls : DEFAULT_BACKGROUNDS)
+        .map(src => /^(https?:)?\/\//i.test(src) ? src : base + src.replace(/^\/+/, ''));
+}
+
+// Faded photo backdrop that cross-fades through the images, one every BACKGROUND_SECONDS.
+// Viewers who prefer reduced motion see only the first image.
+function setBackdrop(urls) {
+    const backdrop = document.getElementById('backdrop');
+    const slides = urls.map(src => {
+        const slide = document.createElement('div');
+        slide.className = 'bg-slide';
+        slide.style.backgroundImage = `url(${JSON.stringify(src)})`;
+        return slide;
+    });
+    backdrop.replaceChildren(...slides);
+    if (!slides.length) return;
+
+    let current = 0;
+    // Wait a frame so the first fade-in animates instead of popping in.
+    requestAnimationFrame(() => requestAnimationFrame(() => slides[0].classList.add('active')));
+    if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    setInterval(() => {
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
+    }, BACKGROUND_SECONDS * 1000);
 }
 
 // Falling snow behind the content. Skipped when the viewer prefers reduced motion.
@@ -505,7 +538,6 @@ function hangLights() {
 (async function () {
     const app = document.getElementById('app');
     bindEvents(app);
-    setBackdrop();
     hangLights();
     startSnow();
 
@@ -516,6 +548,7 @@ function hangLights() {
     ).replace(/^\/+|\/+$/g, '').toLowerCase();
 
     const data = await loadData();
+    setBackdrop(backgroundsFrom(data.Backgrounds));
     const person = slug && data.People.find(p => (p.slug || '').toLowerCase() === slug);
 
     app.innerHTML = person ? renderPerson(person, data) : renderHome(data);

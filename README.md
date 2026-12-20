@@ -14,7 +14,7 @@ No build step, no dependencies: plain HTML, vanilla JS and Tailwind via CDN.
 
 ## One-time setup
 
-1. **Create the sheet.** In Google Sheets, create a new spreadsheet. For each file in `data/`, add a tab with **exactly** the file's name (`Settings`, `Curators`, `Favorites`, `People`, `Picks`) and use **File → Import → Upload → Replace current sheet** to load that CSV into it.
+1. **Create the sheet.** In Google Sheets, create a new spreadsheet. For each file in `data/`, add a tab with **exactly** the file's name (`Settings`, `Curators`, `Favorites`, `People`, `Picks`, `Backgrounds`) and use **File → Import → Upload → Replace current sheet** to load that CSV into it.
 2. **Share it.** Click **Share → General access → Anyone with the link → Viewer**. Invite family members as **Editors** if they should edit too. Anyone with the link can read the sheet, just like the website.
 3. **Connect the site.** Copy the sheet ID, the long string in the sheet URL between `/d/` and `/edit`:
    - Paste it into `SHEET_ID` in `config.js`, then commit and push.
@@ -32,6 +32,7 @@ Separate genres inside a cell with commas or slashes (e.g. `Comedy, Family` or `
 | `Favorites` | `curator`, `order`, `title`, `year`, `posterUrl`, `genres`, `backType`, `backText`, `quoteBy` | As many as you like per curator |
 | `People` | `slug`, `name`, `themeColor`, `message` | `slug` is the URL path: lowercase letters, numbers and dashes. Line breaks in `message` are kept |
 | `Picks` | `slug`, `order`, `title`, `year`, `posterUrl`, `genres`, `backType`, `backText`, `quoteBy` | As many as you like per person |
+| `Backgrounds` | `order`, `imageUrl` | Photos that slowly cross-fade behind every page, 12 seconds each, as many as you like. `imageUrl` is a full image link (ending in `.jpg`, `.png`, etc.) or a path in this repo like `assets/bg/bg-1.jpg`. If the tab is missing or empty, the three photos in `assets/bg` are used |
 
 - **backType**: `why` (shows `backText` as "Why we loved it") or `quote` (shows `backText` as a quote, with `quoteBy` as the speaker).
 - **themeColor**: `indigo`, `blue`, `sky`, `teal`, `emerald`, `green`, `amber`, `red`, `rose`, `violet` (anything else uses indigo).

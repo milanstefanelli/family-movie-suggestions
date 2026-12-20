@@ -27,15 +27,23 @@ jobs:
           set -euo pipefail
           tmp="$(mktemp -d)"
 
-          # tab:required-column (same as TABS in app.js)
-          for entry in Settings:key Curators:id Favorites:curator People:slug Picks:slug; do
+          # tab:required-column (same as TABS in app.js). A trailing ? marks an optional tab:
+          # if it's missing, the existing CSV is kept instead of failing the run.
+          for entry in Settings:key Curators:id Favorites:curator People:slug Picks:slug 'Backgrounds:imageUrl?'; do
             tab="${entry%%:*}"
             column="${entry##*:}"
+            optional=false
+            if [[ "$column" == *'?' ]]; then optional=true; column="${column%'?'}"; fi
             curl -fsSL --retry 3 -o "$tmp/$tab.csv" \
               "https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${tab}"
 
             # Google returns the first tab when a name doesn't match, so check the header.
             if ! head -n 1 "$tmp/$tab.csv" | grep -qi "\"${column}\""; then
+              if $optional; then
+                echo "::warning::Optional tab '$tab' (column '$column') not found; keeping data/$tab.csv."
+                rm "$tmp/$tab.csv"
+                continue
+              fi
               echo "::error::Tab '$tab' is missing column '$column'. Check the tab name in the sheet."
               exit 1
             fi
