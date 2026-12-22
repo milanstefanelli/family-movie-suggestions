@@ -2,8 +2,7 @@
 
 Holiday movie recommendations for the family, hosted on GitHub Pages and edited in a Google Sheet.
 
-- **Homepage:** carousels of Milan's, Camryn's and Aryanna's favorite movies of the year (up to 10 each). Tap a poster to flip it and read why they loved it, or a standout quote.
-- **Personal pages:** each family member's QR code opens `https://milanstefanelli.github.io/family-movie-suggestions/<slug>`, with a note from all of us and up to 5 picks.
+Carousels of Milan's, Camryn's and Aryanna's favorite movies of the year (up to 10 each). Tap a poster to flip it and read why they loved it, or a standout quote.
 
 No build step, no dependencies: plain HTML, vanilla JS and Tailwind via CDN.
 
@@ -14,7 +13,7 @@ No build step, no dependencies: plain HTML, vanilla JS and Tailwind via CDN.
 
 ## One-time setup
 
-1. **Create the sheet.** In Google Sheets, create a new spreadsheet. For each file in `data/`, add a tab with **exactly** the file's name (`Settings`, `Curators`, `Favorites`, `People`, `Picks`, `Backgrounds`) and use **File → Import → Upload → Replace current sheet** to load that CSV into it.
+1. **Create the sheet.** In Google Sheets, create a new spreadsheet. For each file in `data/`, add a tab with **exactly** the file's name (`Settings`, `Curators`, `Favorites`, `Backgrounds`) and use **File → Import → Upload → Replace current sheet** to load that CSV into it.
 2. **Share it.** Click **Share → General access → Anyone with the link → Viewer**. Invite family members as **Editors** if they should edit too. Anyone with the link can read the sheet, just like the website.
 3. **Connect the site.** Copy the sheet ID, the long string in the sheet URL between `/d/` and `/edit`:
    - Paste it into `SHEET_ID` in `config.js`, then commit and push.
@@ -27,11 +26,9 @@ Separate genres inside a cell with commas or slashes (e.g. `Comedy, Family` or `
 
 | Tab | Columns | Notes |
 | --- | --- | --- |
-| `Settings` | `key`, `value` | Keys: `homeIntro`, `favoritesYear` (used in the title and as "Milan's 2026 Favorites"), `familySignature` |
+| `Settings` | `key`, `value` | Keys: `homeIntro`, `favoritesYear` (used in the title and as "Milan's 2026 Favorites") |
 | `Curators` | `id`, `name`, `themeColor`, `order` | One row per homepage carousel. `id` is what you put in `Favorites.curator` |
 | `Favorites` | `curator`, `order`, `title`, `year`, `posterUrl`, `genres`, `backType`, `backText`, `quoteBy` | As many as you like per curator |
-| `People` | `slug`, `name`, `themeColor`, `message` | `slug` is the URL path: lowercase letters, numbers and dashes. Line breaks in `message` are kept |
-| `Picks` | `slug`, `order`, `title`, `year`, `posterUrl`, `genres`, `backType`, `backText`, `quoteBy` | As many as you like per person |
 | `Backgrounds` | `order`, `imageUrl` | Photos that slowly cross-fade behind every page, 12 seconds each, as many as you like. `imageUrl` is a full image link (ending in `.jpg`, `.png`, etc.) or a path in this repo like `assets/bg/bg-1.jpg`. If the tab is missing or empty, the three photos in `assets/bg` are used |
 
 - **backType**: `why` (shows `backText` as "Why we loved it") or `quote` (shows `backText` as a quote, with `quoteBy` as the speaker).
@@ -45,10 +42,10 @@ Separate genres inside a cell with commas or slashes (e.g. `Comedy, Family` or `
 | File | Purpose |
 | --- | --- |
 | `index.html` | Page shell and flip-card styles |
-| `app.js` | Loads the sheet (or `data/*.csv`), routing, rendering |
+| `app.js` | Loads the sheet (or `data/*.csv`) and renders the page |
 | `config.js` | Sheet ID and settings |
 | `data/*.csv` | Backup copy of each sheet tab, kept up to date by the Action. Also the import templates |
-| `404.html` | Sends deep links like `/camryn` back to `index.html` |
+| `404.html` | Sends any unknown path back to the homepage |
 | `.github/workflows/sync-sheet.yml` | Copies the sheet into `data/` every 15 minutes |
 
 ## Previewing locally
@@ -57,13 +54,12 @@ Separate genres inside a cell with commas or slashes (e.g. `Comedy, Family` or `
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/` for the homepage, or `http://localhost:8000/?u=camryn` for a personal page.
+Open `http://localhost:8000/`.
 
 ## Publishing
 
 1. Push to `main`.
 2. In GitHub, go to **Settings → Pages → Deploy from a branch** and choose `main` / `(root)`.
-3. Print QR codes pointing to `https://milanstefanelli.github.io/family-movie-suggestions/<slug>`, and test each one on a phone first.
 
 GitHub pauses scheduled Actions after 60 days without repository activity. If the backup stops updating, re-enable it from the Actions tab. The live sheet keeps working either way.
 

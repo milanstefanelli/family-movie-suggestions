@@ -8,14 +8,13 @@
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background: #020617;
         }
         [hidden] { display: none !important; }
-        .font-festive { font-family: 'Mountains of Christmas', Georgia, serif; }
         .font-display { font-family: 'Bebas Neue', 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.04em; }
 
         /* Faded, slowly cross-fading photo backdrop */
@@ -62,13 +61,6 @@
         .genre-chip:hover { background: rgba(30, 41, 59, 0.85); color: #fff; }
         .genre-chip[aria-pressed="true"] { background: #fbbf24; border-color: #fbbf24; color: #0f172a; }
         .genre-chip:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: 2px; }
-
-        /* Candy-cane divider */
-        .candy-cane {
-            width: 9rem; height: 0.5rem; border-radius: 9999px;
-            background: repeating-linear-gradient(-45deg, #dc2626 0 10px, #f8fafc 10px 20px);
-            box-shadow: 0 0 12px rgba(220, 38, 38, 0.35);
-        }
 
         /* String lights */
         #lights {
@@ -141,16 +133,6 @@
             <p>Unwrapping the movies…</p>
         </div>
     </main>
-
-    <footer class="relative z-10 text-center text-slate-500 text-xs">
-        <svg class="block w-full h-10 md:h-14 text-slate-200/10" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="currentColor" d="M0 50 C 160 10, 320 70, 480 40 S 800 10, 960 45 S 1280 70, 1440 35 L 1440 80 L 0 80 Z"/>
-        </svg>
-        <div class="bg-slate-200/10 pb-6">
-            <p class="text-base mb-1" aria-hidden="true">🎄 ⛄ 🎁</p>
-            <p>Made with ❤️ for Christmas • Merry Christmas &amp; happy watching!</p>
-        </div>
-    </footer>
 
     <script src="config.js"></script>
     <script src="app.js"></script>

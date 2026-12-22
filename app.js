@@ -3,39 +3,26 @@
 // Use BASE when served from GitHub Pages, '/' when previewing locally.
 const base = window.location.pathname.startsWith(CONFIG.BASE) ? CONFIG.BASE : '/';
 
-// GitHub Pages SPA redirect handling: 404.html sends /camryn to /?p=/camryn.
-(function () {
-    const params = new URLSearchParams(window.location.search);
-    const p = params.get('p');
-    if (p) {
-        const q = params.get('q');
-        const cleanPath = base + p.replace(/^\//, '') + (q ? '?' + q : '');
-        window.history.replaceState(null, '', cleanPath + window.location.hash);
-    }
-})();
-
 // Sheet tabs and the column each one must have (used to detect a missing or misnamed tab).
 const TABS = {
     Settings: 'key',
     Curators: 'id',
     Favorites: 'curator',
-    People: 'slug',
-    Picks: 'slug',
     Backgrounds: 'imageUrl'
 };
 
 // Accent classes per themeColor. Full class strings so Tailwind can generate them.
 const THEMES = {
-    indigo:  { badge: 'bg-indigo-950 text-indigo-300 border-indigo-800/60',    heading: 'text-indigo-300',  back: 'bg-indigo-950 border-indigo-700/60',   quote: 'text-indigo-400',  pill: 'bg-indigo-950/80 text-indigo-300 border-indigo-800/50',    glow: 'from-indigo-500/20',  note: 'border-indigo-500/80' },
-    blue:    { badge: 'bg-blue-950 text-blue-300 border-blue-800/60',          heading: 'text-blue-300',    back: 'bg-blue-950 border-blue-700/60',       quote: 'text-blue-400',    pill: 'bg-blue-950/80 text-blue-300 border-blue-800/50',          glow: 'from-blue-500/20',    note: 'border-blue-500/80' },
-    sky:     { badge: 'bg-sky-950 text-sky-300 border-sky-800/60',             heading: 'text-sky-300',     back: 'bg-sky-950 border-sky-700/60',         quote: 'text-sky-400',     pill: 'bg-sky-950/80 text-sky-300 border-sky-800/50',             glow: 'from-sky-500/20',     note: 'border-sky-500/80' },
-    teal:    { badge: 'bg-teal-950 text-teal-300 border-teal-800/60',          heading: 'text-teal-300',    back: 'bg-teal-950 border-teal-700/60',       quote: 'text-teal-400',    pill: 'bg-teal-950/80 text-teal-300 border-teal-800/50',          glow: 'from-teal-500/20',    note: 'border-teal-500/80' },
-    emerald: { badge: 'bg-emerald-950 text-emerald-300 border-emerald-800/60', heading: 'text-emerald-300', back: 'bg-emerald-950 border-emerald-700/60', quote: 'text-emerald-400', pill: 'bg-emerald-950/80 text-emerald-300 border-emerald-800/50', glow: 'from-emerald-500/20', note: 'border-emerald-500/80' },
-    green:   { badge: 'bg-green-950 text-green-300 border-green-800/60',       heading: 'text-green-300',   back: 'bg-green-950 border-green-700/60',     quote: 'text-green-400',   pill: 'bg-green-950/80 text-green-300 border-green-800/50',       glow: 'from-green-500/20',   note: 'border-green-500/80' },
-    amber:   { badge: 'bg-amber-950 text-amber-300 border-amber-800/60',       heading: 'text-amber-300',   back: 'bg-amber-950 border-amber-700/60',     quote: 'text-amber-400',   pill: 'bg-amber-950/80 text-amber-300 border-amber-800/50',       glow: 'from-amber-500/20',   note: 'border-amber-500/80' },
-    red:     { badge: 'bg-red-950 text-red-300 border-red-800/60',             heading: 'text-red-300',     back: 'bg-red-950 border-red-700/60',         quote: 'text-red-400',     pill: 'bg-red-950/80 text-red-300 border-red-800/50',             glow: 'from-red-500/20',     note: 'border-red-500/80' },
-    rose:    { badge: 'bg-rose-950 text-rose-300 border-rose-800/60',          heading: 'text-rose-300',    back: 'bg-rose-950 border-rose-700/60',       quote: 'text-rose-400',    pill: 'bg-rose-950/80 text-rose-300 border-rose-800/50',          glow: 'from-rose-500/20',    note: 'border-rose-500/80' },
-    violet:  { badge: 'bg-violet-950 text-violet-300 border-violet-800/60',    heading: 'text-violet-300',  back: 'bg-violet-950 border-violet-700/60',   quote: 'text-violet-400',  pill: 'bg-violet-950/80 text-violet-300 border-violet-800/50',    glow: 'from-violet-500/20',  note: 'border-violet-500/80' }
+    indigo:  { heading: 'text-indigo-300',  back: 'bg-indigo-950 border-indigo-700/60',   quote: 'text-indigo-400',  pill: 'bg-indigo-950/80 text-indigo-300 border-indigo-800/50' },
+    blue:    { heading: 'text-blue-300',    back: 'bg-blue-950 border-blue-700/60',       quote: 'text-blue-400',    pill: 'bg-blue-950/80 text-blue-300 border-blue-800/50' },
+    sky:     { heading: 'text-sky-300',     back: 'bg-sky-950 border-sky-700/60',         quote: 'text-sky-400',     pill: 'bg-sky-950/80 text-sky-300 border-sky-800/50' },
+    teal:    { heading: 'text-teal-300',    back: 'bg-teal-950 border-teal-700/60',       quote: 'text-teal-400',    pill: 'bg-teal-950/80 text-teal-300 border-teal-800/50' },
+    emerald: { heading: 'text-emerald-300', back: 'bg-emerald-950 border-emerald-700/60', quote: 'text-emerald-400', pill: 'bg-emerald-950/80 text-emerald-300 border-emerald-800/50' },
+    green:   { heading: 'text-green-300',   back: 'bg-green-950 border-green-700/60',     quote: 'text-green-400',   pill: 'bg-green-950/80 text-green-300 border-green-800/50' },
+    amber:   { heading: 'text-amber-300',   back: 'bg-amber-950 border-amber-700/60',     quote: 'text-amber-400',   pill: 'bg-amber-950/80 text-amber-300 border-amber-800/50' },
+    red:     { heading: 'text-red-300',     back: 'bg-red-950 border-red-700/60',         quote: 'text-red-400',     pill: 'bg-red-950/80 text-red-300 border-red-800/50' },
+    rose:    { heading: 'text-rose-300',    back: 'bg-rose-950 border-rose-700/60',       quote: 'text-rose-400',    pill: 'bg-rose-950/80 text-rose-300 border-rose-800/50' },
+    violet:  { heading: 'text-violet-300',  back: 'bg-violet-950 border-violet-700/60',   quote: 'text-violet-400',  pill: 'bg-violet-950/80 text-violet-300 border-violet-800/50' }
 };
 
 // Background photos used when the Backgrounds tab is empty, cross-faded behind the page.
@@ -44,7 +31,7 @@ const DEFAULT_BACKGROUNDS = ['assets/bg/bg-1.jpg', 'assets/bg/bg-2.jpg', 'assets
 // How long each background photo stays up before cross-fading to the next.
 const BACKGROUND_SECONDS = 12;
 
-// The first N movies in each person's carousel are grouped under a "4 Favorites of 2026" banner.
+// The first N movies in each curator's carousel are grouped under a "4 Favorites of 2026" banner.
 const BEST_PICTURE_COUNT = 4;
 
 // The vertical "AMC" in the home header, one name per letter.
@@ -160,7 +147,7 @@ function toMovie(row) {
     };
 }
 
-// Every movie for one curator or person, sorted.
+// Every movie for one curator, sorted.
 function moviesFor(rows, key, value) {
     return rows
         .filter(r => r.title && (r[key] || '').toLowerCase() === value)
@@ -172,8 +159,7 @@ function settingsFrom(rows) {
     const settings = Object.fromEntries(rows.map(r => [r.key, r.value]));
     return {
         homeIntro: settings.homeIntro || '',
-        favoritesYear: settings.favoritesYear || '',
-        familySignature: settings.familySignature || ''
+        favoritesYear: settings.favoritesYear || ''
     };
 }
 
@@ -362,58 +348,6 @@ function renderHome(data) {
         </header>
         ${renderGenreFilter(uniqueGenres(allMovies))}
         ${carousels}
-        <p class="text-center text-slate-400 text-sm mt-4">
-            Got a holiday card from us? Scan its QR code to open your personal watchlist 🎁
-        </p>
-    `;
-}
-
-function renderPerson(person, data) {
-    const settings = settingsFrom(data.Settings);
-    const theme = themeFor(person.themecolor);
-    const name = person.name || person.slug;
-    const picks = moviesFor(data.Picks, 'slug', person.slug.toLowerCase());
-    document.title = `${name}'s Holiday Watchlist 🎬🎄`;
-
-    const picksHtml = picks.length
-        ? `
-            <div class="flex flex-wrap justify-center items-start gap-4 md:gap-5">
-                ${picks.map(m => renderFlipCard(m, theme, 'w-40 md:w-44')).join('')}
-            </div>
-        `
-        : `
-            <div class="text-center py-20 px-6 bg-slate-900/50 rounded-2xl border border-slate-800">
-                <p class="text-slate-400 text-lg">Your recommendations are being wrapped up! Check back soon 🎁</p>
-            </div>
-        `;
-
-    return `
-        <nav class="mb-8">
-            <a href="${base}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 text-sm font-semibold hover:bg-slate-800 hover:text-white transition">
-                <span aria-hidden="true">←</span> All our favorites
-            </a>
-        </nav>
-        <header class="relative text-center mb-10">
-            <div class="absolute inset-x-0 -top-12 h-48 bg-gradient-to-b ${theme.glow} to-transparent blur-3xl -z-10" aria-hidden="true"></div>
-            <span class="inline-block px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase border shadow-inner mb-4 ${theme.badge}">
-                🎄 Holiday Watchlist
-            </span>
-            <h1 class="font-festive text-5xl md:text-7xl font-bold text-white">For ${escapeHtml(name)}</h1>
-            <div class="candy-cane mx-auto mt-5" aria-hidden="true"></div>
-        </header>
-        ${person.message ? `
-            <section class="relative max-w-2xl mx-auto mb-12 bg-slate-900/80 border border-slate-800 border-l-4 ${theme.note} rounded-2xl p-6 md:p-8">
-                <span class="absolute -top-4 -right-3 text-4xl rotate-12" aria-hidden="true">🎀</span>
-                <p class="text-xs font-bold uppercase tracking-widest ${theme.heading} mb-3">A note from all of us</p>
-                <p class="text-slate-200 text-lg leading-relaxed whitespace-pre-line">${escapeHtml(person.message)}</p>
-                ${settings.familySignature ? `
-                    <p class="mt-4 text-slate-400 italic">${escapeHtml(settings.familySignature)}</p>
-                ` : ''}
-            </section>
-        ` : ''}
-        <section aria-label="Movie picks">
-            ${picksHtml}
-        </section>
     `;
 }
 
@@ -541,15 +475,7 @@ function hangLights() {
     hangLights();
     startSnow();
 
-    // Slug comes from the path (/family-movie-suggestions/camryn) or ?u=camryn.
-    const slug = (
-        new URLSearchParams(window.location.search).get('u') ||
-        decodeURIComponent(window.location.pathname.slice(base.length))
-    ).replace(/^\/+|\/+$/g, '').toLowerCase();
-
     const data = await loadData();
     setBackdrop(backgroundsFrom(data.Backgrounds));
-    const person = slug && data.People.find(p => (p.slug || '').toLowerCase() === slug);
-
-    app.innerHTML = person ? renderPerson(person, data) : renderHome(data);
+    app.innerHTML = renderHome(data);
 })();

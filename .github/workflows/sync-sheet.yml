@@ -29,7 +29,7 @@ jobs:
 
           # tab:required-column (same as TABS in app.js). A trailing ? marks an optional tab:
           # if it's missing, the existing CSV is kept instead of failing the run.
-          for entry in Settings:key Curators:id Favorites:curator People:slug Picks:slug 'Backgrounds:imageUrl?'; do
+          for entry in Settings:key Curators:id Favorites:curator 'Backgrounds:imageUrl?'; do
             tab="${entry%%:*}"
             column="${entry##*:}"
             optional=false
